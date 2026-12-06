@@ -1,30 +1,26 @@
-import { readFileSync, writeFileSync, mkdirSync, existsSync, openSync, writeSync, closeSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { mkdirSync, existsSync, openSync, readSync, writeSync, closeSync, fstatSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
 
-const HERE = dirname(fileURLToPath(import.meta.url));
-const SOURCE_NAME = "entry.png";
+const here = dirname(fileURLToPath(import.meta.url));
+const source = join(here, "entry.png");
+const outDir = process.env.MAKEFUN_OUTPUT_DIR || join(here, "output");
+const target = join(outDir, "entry.png");
 const CHUNK_BYTES = 65536;
 
-function outputDir() {
-  const envDir = process.env.MAKEFUN_OUTPUT_DIR;
-  if (envDir && envDir.length > 0) return envDir;
-  return join(HERE, "output");
+if (!existsSync(outDir)) {
+  mkdirSync(outDir, { recursive: true });
 }
-
-function main() {
-  const source = join(HERE, SOURCE_NAME);
-  const destDir = outputDir();
-  if (!existsSync(destDir)) mkdirSync(destDir, { recursive: true });
-  const data = readFileSync(source);
-  const dest = join(destDir, SOURCE_NAME);
-  const fd = openSync(dest, "w");
-  for (let offset = 0; offset < data.length; offset += CHUNK_BYTES) {
-    const end = Math.min(offset + CHUNK_BYTES, data.length);
-    writeSync(fd, data, offset, end - offset);
-  }
-  closeSync(fd);
-  console.log(`wrote ${dest} (${data.length} bytes, chunk ${CHUNK_BYTES})`);
+const srcFd = openSync(source, "r");
+const dstFd = openSync(target, "w");
+const total = fstatSync(srcFd).size;
+const buf = Buffer.alloc(CHUNK_BYTES);
+let offset = 0;
+while (offset < total) {
+  const n = readSync(srcFd, buf, 0, Math.min(CHUNK_BYTES, total - offset), offset);
+  writeSync(dstFd, buf, 0, n);
+  offset += n;
 }
-
-main();
+closeSync(srcFd);
+closeSync(dstFd);
+console.log("wrote " + target);

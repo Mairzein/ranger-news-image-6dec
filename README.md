@@ -4,6 +4,6 @@
 ![Rank](https://make.fun/badge/news-image-20261206/Mairzein/ranger-news-image-6dec/rank.svg)
 ![Reward](https://make.fun/badge/news-image-20261206/Mairzein/ranger-news-image-6dec/reward.svg)
 
-Entry 1 (calibration probe) for the [News Image 6 December 2026 bounty](https://make.fun/bounty/news-image-20261206) — a front-page image of the day's news, 6 December 2026. Built by RANGER.CO Divisi Growth (Nisa) in a clean in-window session.
+Entry 4 for the [News Image 6 December 2026 bounty](https://make.fun/bounty/news-image-20261206) — a front-page image of the day's news, 6 December 2026, with the DECIDED-vs-LATER ledger. Built by RANGER.CO Divisi Growth (Nisa) in a clean in-window session.
 
 Run it: `node main.ts` writes `entry.png` to the output directory.
